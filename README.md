@@ -2,9 +2,11 @@
 
 Interactive, mobile-friendly flashcard site for studying Claude agent design concepts.
 
-**Current set:** Study Day 2 — Workflows vs Agents & Task Decomposition
+**Current sets:**
+- Study Day 2 — Workflows vs Agents & Task Decomposition
+- Study Day 3 — 4 Things Every Tool Description Should Contain
 
-Sources: Anthropic Building Effective Agents, Claude Cookbook (Basic Workflows), Claude Managed Agents Overview.
+Sources: Anthropic Building Effective Agents, Claude Cookbook (Basic Workflows), Claude Managed Agents Overview, Claude Tool Definitions Guide.
 
 ## Live site
 
@@ -34,8 +36,8 @@ Progress ("Known" cards) is stored in your browser's localStorage, so it persist
 Edit `index.html` and add a new entry to the `studyData` object. Example:
 
 ```js
-"3": {
-  title: "Study Day 3: Your Topic Here",
+"4": {
+  title: "Study Day 4: Your Topic Here",
   cards: [
     {
       front: "<h3>Question here</h3>",
