@@ -174,7 +174,7 @@ footer {
   <button onclick="markKnown()" class="primary" id="knownBtn">Got it</button>
   <button onclick="nextCard()" id="nextBtn">Next →</button>
 </div>
-<footer>Conceptual flashcards · Sources: Anthropic Building Effective Agents, Claude Cookbook, Managed Agents Overview</footer>
+<footer>Conceptual flashcards · Sources: Anthropic Building Effective Agents, Claude Cookbook, Managed Agents Overview, Tool Definitions Guide</footer>
 
 <script>
 // Study data — add future days here as new keys
@@ -263,8 +263,69 @@ const studyData = {
         back: "<p>Ask: Can the steps be known and fixed in advance?</p><ul><li>Yes, sequential → Prompt chaining</li><li>Yes, independent → Parallelization (sectioning)</li><li>Input type determines path → Routing</li><li>Subtasks emerge at runtime → Orchestrator-workers</li><li>Need iterative quality improvement with clear criteria → Evaluator-optimizer</li><li>Steps truly unpredictable and open-ended → Full agent</li></ul><p>Prefer the simplest pattern that meets the need.</p>"
       }
     ]
+  },
+  "3": {
+    title: "Study Day 3: 4 Things Every Tool Description Should Contain",
+    cards: [
+      {
+        front: "<h3>What are the 4 things Anthropic says every tool description should contain?</h3>",
+        back: "<ol><li><strong>What the tool does</strong></li><li><strong>When it should be used (and when it shouldn’t)</strong></li><li><strong>What each parameter means</strong> and how it affects the tool’s behavior</li><li><strong>Any important caveats or limitations</strong> (including what information the tool does <em>not</em> return)</li></ol><p>Aim for at least 3–4 sentences per description; more for complex tools. Detailed descriptions are by far the most important factor in tool performance.</p>"
+      },
+      {
+        front: "<h3>Why are detailed tool descriptions so critical?</h3>",
+        back: "<p>They are loaded into the agent’s context and steer tool-calling behavior. The model only sees the name, description, and schema — anything omitted must be guessed.</p><p>Clear descriptions reduce wrong-tool selection, invalid parameters, and wasted calls. Small refinements have produced large gains (e.g., SWE-bench Verified).</p>"
+      },
+      {
+        front: "<h3>How should you describe what the tool does?</h3>",
+        back: "<p>State the action clearly in plain language, including what data it returns and in what form.</p><p>Example: “Retrieves the current stock price for a given ticker symbol. Returns the latest trade price in USD.”</p><p>Avoid vague paraphrases of the name alone.</p>"
+      },
+      {
+        front: "<h3>Why must you explicitly say when to use a tool (and when not to)?</h3>",
+        back: "<p>This is the boundary statement that disambiguates against neighboring tools. Models frequently pick the wrong tool when descriptions only say what it does, not when it is the right choice.</p><p>Include negative guidance: “Use this for current price. Do not use it for historical prices or company news — use X instead.”</p>"
+      },
+      {
+        front: "<h3>What should you cover about parameters?</h3>",
+        back: "<p>Explain what each parameter means, accepted formats, examples, and how it affects behavior. Use unambiguous names (user_id instead of user).</p><p>The schema defines types, but the description adds the human-readable context and constraints the model needs to fill them correctly.</p>"
+      },
+      {
+        front: "<h3>Why include caveats and what the tool does not return?</h3>",
+        back: "<p>Models will otherwise assume missing information is available and retry or hallucinate. Explicitly state limitations: rate limits, freshness, scope, units, or intentionally excluded fields (e.g., “does not return payment details”).</p><p>This steers the agent toward the correct next tool or a graceful response.</p>"
+      },
+      {
+        front: "<h3>What is the recommended length for a tool description?</h3>",
+        back: "<p>At least 3–4 sentences. More for complex tools. Anthropic calls extremely detailed descriptions “by far the most important factor in tool performance.”</p><p>Write as if onboarding a new hire — make implicit context (formats, terminology, relationships) explicit.</p>"
+      },
+      {
+        front: "<h3>Give a concrete example of a strong tool description.</h3>",
+        back: "<p><strong>get_stock_price</strong>: “Retrieves the current stock price for a given ticker symbol. The ticker must be a valid symbol on a major US exchange (NYSE or NASDAQ). Returns the latest trade price in USD. Use when the user asks for the current or most recent price of a specific stock. It will not provide historical prices, company news, or other information about the stock or company.”</p>"
+      },
+      {
+        front: "<h3>What is namespacing and why does it help?</h3>",
+        back: "<p>Grouping related tools under common prefixes (e.g., asana_search, github_list_prs, slack_send_message).</p><p>It reduces ambiguity when agents have access to dozens of MCP servers and hundreds of tools. Prefix- vs suffix-based schemes can have measurable effects — evaluate both.</p>"
+      },
+      {
+        front: "<h3>Why consolidate related operations into fewer tools?</h3>",
+        back: "<p>Instead of separate create_pr, review_pr, and merge_pr tools, use one tool with an action parameter.</p><p>Fewer, more capable tools reduce selection ambiguity and make the tool surface easier to navigate. Prefer tools that match natural task subdivisions a human would use.</p>"
+      },
+      {
+        front: "<h3>How should tool responses be designed for agents?</h3>",
+        back: "<p>Return only high-signal information. Prefer semantic fields (name, image_url, file_type) over low-level identifiers (uuid, mime_type).</p><p>Support concise vs detailed response formats when possible. Use pagination, filtering, or truncation with sensible defaults. Claude Code defaults to 25k token limits on responses.</p>"
+      },
+      {
+        front: "<h3>What is a 0-indexed ID scheme and why use it?</h3>",
+        back: "<p>Mapping opaque UUIDs or internal IDs to simple sequential numbers starting at 0 (0, 1, 2…) in tool responses.</p><p>Models handle short, familiar numeric identifiers far more accurately than long alphanumeric strings, reducing hallucinations and token waste in retrieval tasks.</p>"
+      },
+      {
+        front: "<h3>How should error responses be written?</h3>",
+        back: "<p>Make them specific and actionable rather than opaque codes or tracebacks. Prompt-engineer errors to suggest the correct format, missing filters, or the right tool to use instead.</p><p>Helpful errors steer agents toward more efficient strategies (targeted searches, pagination, correct parameters).</p>"
+      },
+      {
+        front: "<h3>What is the “new hire” test for tool descriptions?</h3>",
+        back: "<p>Write the description the way you would explain the tool to a new teammate. Include specialized query formats, niche terminology, and relationships between resources that you would otherwise leave implicit.</p><p>If a human new to the system could not use the tool correctly from the description alone, the model cannot either.</p>"
+      }
+    ]
   }
-  // Future days: add "3": { title: "...", cards: [...] }, etc.
+  // Future days: add "4": { title: "...", cards: [...] }, etc.
 };
 
 let currentDay = "2";
