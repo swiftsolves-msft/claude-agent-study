@@ -346,6 +346,53 @@ const studyData = {
       }
     ]
   }
+
+  "9": {
+    title: "Study Day 9: Parallel Spawning & Content vs Metadata Separation",
+    cards: [
+      {
+        front: "<h3>What does parallel spawning of subagents mean?</h3>",
+        back: "<p>The coordinator emits multiple Task/Agent tool calls in a single response so independent subagents run concurrently.</p><p>Total wall-clock time is roughly the duration of the slowest subagent rather than the sum of all of them. Sequential spawning (one per turn) forces waiting for each result before the next can start.</p>"
+      },
+      {
+        front: "<h3>Why is parallel spawning only effective for independent work?</h3>",
+        back: "<p>Subagents do not see each other’s intermediate results or conversation. They only receive what the coordinator puts in their individual prompts and return only their final summary.</p><p>If one subagent’s output is required as input for another, they must run sequentially or the coordinator must mediate the handoff.</p>"
+      },
+      {
+        front: "<h3>What is the content-vs-metadata separation principle?</h3>",
+        back: "<p>When passing findings from one stage to the next (especially to a synthesis or citation agent), keep the claim/content in one field and its source metadata (URL, document name, page number, excerpt) in separate structured fields.</p><p>Prose summaries lose attribution. Structured records preserve it so later agents can still cite the original source.</p>"
+      },
+      {
+        front: "<h3>Why does source metadata get lost in prose handoffs?</h3>",
+        back: "<p>A sentence such as “studies show adoption doubled” no longer identifies which study, which URL, or which page. Once the original context is compressed into free text, the next agent cannot reliably recover the provenance.</p><p>Structured records (content + separate metadata fields) keep attribution intact across the handoff.</p>"
+      },
+      {
+        front: "<h3>How does Anthropic’s Research system handle parallel spawning and attribution?</h3>",
+        back: "<p>The lead agent spawns multiple specialized subagents in parallel. Each explores a different aspect in its own context window and returns condensed findings.</p><p>Those findings are then passed to a CitationAgent that matches claims to specific source locations so every claim remains attributed.</p>"
+      },
+      {
+        front: "<h3>What should a parallel spawn prompt contain?</h3>",
+        back: "<p>A self-contained brief for that subagent: clear objective, success criteria, all necessary prior context, expected output format, and boundaries. Because the subagent starts fresh, nothing from sibling subagents or earlier turns is visible unless explicitly included.</p><p>For parallel work the coordinator should also make the independence explicit (e.g., “do not research X — that is another subagent’s job”).</p>"
+      },
+      {
+        front: "<h3>When is parallel spawning preferable to a single agent loop?</h3>",
+        back: "<ul><li>Tasks that are truly independent and can be discarded after a compact summary.</li><li>High-volume intermediate results (search logs, file contents) that would bloat the main context.</li><li>Work that benefits from simultaneous exploration of different angles (research, multi-aspect reviews).</li></ul><p>It multiplies token cost and adds coordination overhead, so measure whether the speed or quality gain justifies it.</p>"
+      },
+      {
+        front: "<h3>What is the practical rule for preserving attribution across handoffs?</h3>",
+        back: "<p>“Separate content from metadata.”</p><p>Pass findings as structured records rather than free-text summaries. If the volume is too large to copy through the coordinator, have subagents write full results to external storage and return only lightweight references plus the metadata needed for citation.</p>"
+      },
+      {
+        front: "<h3>How do parallel subagents affect token cost and latency?</h3>",
+        back: "<p>Each subagent runs its own context window, so launching N concurrent subagents roughly multiplies token usage by N compared with sequential execution.</p><p>Latency improves (wall-clock time ≈ slowest rather than sum) but total cost and coordination complexity rise. Use it only when independence and isolation are valuable.</p>"
+      },
+      {
+        front: "<h3>What is the key coordination constraint of parallel spawning?</h3>",
+        back: "<p>There is no direct channel between sibling subagents. All coordination, result merging, conflict resolution, and attribution preservation must flow through the coordinator.</p><p>This keeps the architecture simple and observable but requires the coordinator to package complete, self-contained briefs and to reassemble structured results carefully.</p>"
+      }
+    ]
+  }
+
   // Future days: add more as needed
 };
 
