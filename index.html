@@ -297,35 +297,56 @@ const studyData = {
       },
       {
         front: "<h3>Give a concrete example of a strong tool description.</h3>",
-        back: "<p><strong>get_stock_price</strong>: “Retrieves the current stock price for a given ticker symbol. The ticker must be a valid symbol on a major US exchange (NYSE or NASDAQ). Returns the latest trade price in USD. Use when the user asks for the current or most recent price of a specific stock. It will not provide historical prices, company news, or other information about the stock or company.”</p>"
+        back: "<p><strong>get_stock_price</strong>: “Retrieves the current stock price for a given ticker symbol. The ticker must be a valid symbol on a major US exchange (NYSE or NASDAQ). Returns the latest trade price in USD. Use when the user asks for the current or most recent price of a specific publicly traded company.”</p>"
+      }
+    ]
+  },
+  "8": {
+    title: "Study Day 8: Hub-and-Spoke Rules & Why Subagents Get Explicit Context",
+    cards: [
+      {
+        front: "<h3>What is the hub-and-spoke architecture for multi-agent systems?</h3>",
+        back: "<p>A single <strong>coordinator (hub)</strong> manages all communication, task decomposition, error handling, and result synthesis. Subagents (spokes) never talk to each other directly.</p><p>Every result returns to the hub, which is the only agent that sees the full picture. This provides observability and a bounded blast radius.</p>"
       },
       {
-        front: "<h3>What is namespacing and why does it help?</h3>",
-        back: "<p>Grouping related tools under common prefixes (e.g., asana_search, github_list_prs, slack_send_message).</p><p>It reduces ambiguity when agents have access to dozens of MCP servers and hundreds of tools. Prefix- vs suffix-based schemes can have measurable effects — evaluate both.</p>"
+        front: "<h3>Why do subagents start with no parent context?</h3>",
+        back: "<p>Each subagent runs in its own isolated context window. It does not inherit the coordinator’s conversation history, prior tool results, or memory.</p><p>It receives only its own system prompt plus the explicit prompt string the coordinator writes for it. Intermediate tool calls stay inside the subagent; only the final summary returns.</p>"
       },
       {
-        front: "<h3>Why consolidate related operations into fewer tools?</h3>",
-        back: "<p>Instead of separate create_pr, review_pr, and merge_pr tools, use one tool with an action parameter.</p><p>Fewer, more capable tools reduce selection ambiguity and make the tool surface easier to navigate. Prefer tools that match natural task subdivisions a human would use.</p>"
+        front: "<h3>Why must the coordinator pass explicit context to every subagent?</h3>",
+        back: "<p>Because nothing is inherited automatically. File paths, prior decisions, user constraints, earlier findings, and success criteria must all be written into the delegation prompt.</p><p>If a fact is not in the prompt, the subagent does not know it. The prompt is the entire handoff.</p>"
       },
       {
-        front: "<h3>How should tool responses be designed for agents?</h3>",
-        back: "<p>Return only high-signal information. Prefer semantic fields (name, image_url, file_type) over low-level identifiers (uuid, mime_type).</p><p>Support concise vs detailed response formats when possible. Use pagination, filtering, or truncation with sensible defaults. Claude Code defaults to 25k token limits on responses.</p>"
+        front: "<h3>What are the main benefits of hub-and-spoke context isolation?</h3>",
+        back: "<ul><li><strong>Context protection</strong> — verbose tool output stays in the subagent; the hub receives only a compact summary.</li><li><strong>Parallelism</strong> — multiple subagents can explore independent paths simultaneously with fresh windows.</li><li><strong>Observability</strong> — all delegations and results flow through one transcript.</li><li><strong>Error containment</strong> — a failed subagent only affects its own context.</li></ul>"
       },
       {
-        front: "<h3>What is a 0-indexed ID scheme and why use it?</h3>",
-        back: "<p>Mapping opaque UUIDs or internal IDs to simple sequential numbers starting at 0 (0, 1, 2…) in tool responses.</p><p>Models handle short, familiar numeric identifiers far more accurately than long alphanumeric strings, reducing hallucinations and token waste in retrieval tasks.</p>"
+        front: "<h3>What does a good subagent briefing contain?</h3>",
+        back: "<p>A self-contained brief that includes:</p><ul><li>Clear objective and success criteria</li><li>All necessary prior context (paths, decisions, constraints)</li><li>Expected output format / return contract</li><li>Boundaries (what not to do)</li><li>Any relevant rules or preferences</li></ul><p>Treat it as onboarding a new hire who has never seen the conversation.</p>"
       },
       {
-        front: "<h3>How should error responses be written?</h3>",
-        back: "<p>Make them specific and actionable rather than opaque codes or tracebacks. Prompt-engineer errors to suggest the correct format, missing filters, or the right tool to use instead.</p><p>Helpful errors steer agents toward more efficient strategies (targeted searches, pagination, correct parameters).</p>"
+        front: "<h3>When should you still use subagents rather than folding everything into one loop?</h3>",
+        back: "<ul><li>When a single context window suffers measurable quality degradation from bloat.</li><li>When tasks need true parallelism with disposable fresh context windows.</li><li>When tool or permission isolation is required.</li><li>For black-box verification or independent research paths that generate high-volume intermediate results.</li></ul><p>Otherwise, progressive disclosure of skills and tools in one main loop is often better.</p>"
       },
       {
-        front: "<h3>What is the “new hire” test for tool descriptions?</h3>",
-        back: "<p>Write the description the way you would explain the tool to a new teammate. Include specialized query formats, niche terminology, and relationships between resources that you would otherwise leave implicit.</p><p>If a human new to the system could not use the tool correctly from the description alone, the model cannot either.</p>"
+        front: "<h3>What is the “telephone game” risk with subagents?</h3>",
+        back: "<p>Each handoff compresses information into a summary. Details and nuance can be lost across multiple layers of summarization.</p><p>Shared context in a single agent loop avoids lossy handoffs and often produces richer insights because the same model has seen every prior step.</p>"
+      },
+      {
+        front: "<h3>How does Anthropic’s Research system use hub-and-spoke?</h3>",
+        back: "<p>A lead agent analyzes the query, plans a strategy, and spawns specialized subagents that explore different aspects in parallel. Each subagent works in its own context window and returns condensed findings. The lead synthesizes the final answer.</p><p>This pattern delivered substantial gains on complex research tasks by enabling parallel exploration while protecting the lead’s context.</p>"
+      },
+      {
+        front: "<h3>What happens if you forget to put a constraint in the subagent prompt?</h3>",
+        back: "<p>The subagent will not know it. It may re-explore options already ruled out, choose the wrong provider or path, or produce results that ignore earlier decisions.</p><p>Resuming the subagent later does not help if the original conversation never contained the missing fact. The coordinator must forward every relevant constraint explicitly.</p>"
+      },
+      {
+        front: "<h3>What is the practical rule for designing subagent prompts?</h3>",
+        back: "<p>“Anything the subagent needs must be in the prompt.”</p><p>Separate content from metadata, keep attribution intact when passing prior findings, and write the return contract explicitly so the hub can reliably parse and combine results.</p><p>The isolation that keeps the hub’s context clean is the same isolation that requires explicit context passing.</p>"
       }
     ]
   }
-  // Future days: add "4": { title: "...", cards: [...] }, etc.
+  // Future days: add more as needed
 };
 
 let currentDay = "2";
