@@ -391,8 +391,53 @@ const studyData = {
         back: "<p>There is no direct channel between sibling subagents. All coordination, result merging, conflict resolution, and attribution preservation must flow through the coordinator.</p><p>This keeps the architecture simple and observable but requires the coordinator to package complete, self-contained briefs and to reassemble structured results carefully.</p>"
       }
     ]
-  }
+  },
 
+  "16": {
+    title: "Study Day 16: Nullable Fields Stop Hallucination & tool_choice Values",
+    cards: [
+      {
+        front: "<h3>Why do nullable fields help stop hallucination in tool schemas?</h3>",
+        back: "<p>When a field is required, the model is pressured to produce a value even if the source information is missing. This encourages fabrication.</p><p>Making a field nullable (or optional) gives the model an honest escape hatch: it can return <code>null</code> instead of inventing data. This is the primary structural defense against hallucinated extraction results.</p>"
+      },
+      {
+        front: "<h3>What is the practical difference between a required field and a nullable field?</h3>",
+        back: "<p>A required field forces the model to fill it. If the information is absent, the model often invents a plausible-looking value.</p><p>A nullable field signals that absence is valid. The model can return null, preserving accuracy. Only mark fields required when they are always present in the source.</p>"
+      },
+      {
+        front: "<h3>What are the four <code>tool_choice</code> values?</h3>",
+        back: "<p><strong>auto</strong>: Claude decides whether to call a tool or respond with text (default when tools are provided).</p><p><strong>any</strong>: Claude must call one of the provided tools (it chooses which).</p><p><strong>tool</strong>: Forces Claude to call a specific named tool.</p><p><strong>none</strong>: Claude cannot use any tools (default when no tools are provided).</p>"
+      },
+      {
+        front: "<h3>When should you use tool_choice auto?</h3>",
+        back: "<p>Use auto when you want Claude to decide for itself whether a tool is needed. This is the normal default and preserves flexibility.</p><p>It is also the only option compatible with extended thinking for tool use, and it remains supported on newer models that reject forced tool choice.</p>"
+      },
+      {
+        front: "<h3>What does tool_choice any do?</h3>",
+        back: "<p>It requires Claude to call at least one of the provided tools, but lets the model pick which one.</p><p>Useful when some tool action is mandatory (for example routing or structured extraction) but the correct tool depends on the input. It does not force a particular tool.</p>"
+      },
+      {
+        front: "<h3>What does forcing a specific tool with tool_choice guarantee and not guarantee?</h3>",
+        back: "<p>It guarantees that the named tool will be called (the response will contain a tool_use block for it).</p><p>It does not guarantee that the arguments are correct or that the tool was the right choice for the request. The model can still produce poor or hallucinated parameters. Always validate tool inputs.</p>"
+      },
+      {
+        front: "<h3>What is the purpose of tool_choice none?</h3>",
+        back: "<p>It prevents Claude from using any tools on that turn, forcing a pure text response.</p><p>This is the default when no tools are supplied. It is also useful when you need to temporarily disable tools without removing their definitions (for example during extended thinking or when preserving conversation state).</p>"
+      },
+      {
+        front: "<h3>Why do newer Claude models reject forced tool_choice?</h3>",
+        back: "<p>Models such as Opus 5.5, Sonnet 5.5, Fable, and Mythos return a 400 error for tool_choice of type any or tool.</p><p>They only support auto and none. The recommended alternative is to keep auto, enable strict tool use, and explicitly instruct the model in the prompt when a tool should be used.</p>"
+      },
+      {
+        front: "<h3>How does nullable schema design interact with tool_choice?</h3>",
+        back: "<p>Even when you force a tool call (or strongly encourage one), a required field still pressures fabrication if the data is missing.</p><p>Nullable fields remain the better defense against hallucinated values. Use them for any attribute that is not guaranteed to exist in the source, regardless of how you control tool selection.</p>"
+      },
+      {
+        front: "<h3>What is the recommended pattern for reliable structured extraction?</h3>",
+        back: "<p>Make only always-present fields required. Make everything else nullable so the model can return null instead of inventing data.</p><p>Prefer tool_choice auto (or structured outputs) on current models, pair with clear instructions, and validate results. Nullable fields are the structural fix for hallucination; tool_choice controls whether a tool is called at all.</p>"
+      }
+    ]
+  },
   // Future days: add more as needed
 };
 
